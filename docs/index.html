@@ -6,8 +6,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="description" content="Master’s thesis (ENS de Lyon, 2026): how the 2016 Kumamoto earthquake shaped asking prices and time on market for Japanese houses, by seismic hazard exposure.">
 
-<title>Seismic Hazard Mapping In Japan: effects on land and real estate prices – Master’s Thesis</title>
+<title>Seismic Risk and Housing Markets — Anthony Rocher – Master's Thesis</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -57,7 +58,7 @@ ul.task-list li input[type="checkbox"] {
 <link rel="stylesheet" href="styles.css">
 </head>
 
-<body class="nav-fixed quarto-light">
+<body class="nav-fixed fullcontent quarto-light">
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
@@ -104,41 +105,37 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active">
-    <h2 id="toc-title">On this page</h2>
-   
-  <ul>
-  <li><a href="#intuition" id="toc-intuition" class="nav-link active" data-scroll-target="#intuition">Intuition</a></li>
-  <li><a href="#what-should-we-care" id="toc-what-should-we-care" class="nav-link" data-scroll-target="#what-should-we-care">What should we care?</a></li>
-  <li><a href="#contribution" id="toc-contribution" class="nav-link" data-scroll-target="#contribution">Contribution</a></li>
-  </ul>
-</nav>
-    </div>
+    
 <!-- main -->
-<main class="content" id="quarto-document-content">
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
 
-<header id="title-block-header" class="quarto-title-block default">
-<div class="quarto-title">
-<h1 class="title">Seismic Hazard Mapping In Japan: effects on land and real estate prices</h1>
-<p class="subtitle lead">Under the supervision of Florence Goffette-Nagot (CERGIC) &amp; Sophie Buhnik (ESPI)</p>
+
+
+
+<div class="hero">
+<div class="eyebrow">
+<p>Master’s Thesis · ENS de Lyon · August 2026</p>
 </div>
-
-
-
-<div class="quarto-title-meta">
-
-    
-  
-    
-  </div>
-  
-
-
-</header>
-
-
-<p>This website shows my master’s thesis in progress and will be updated frequently. Its main objectives are to present real-time progress to my supervisors and to showcase my code, as well as beautiful maps (stay tuned!)—since I really enjoy working with spatial data.</p>
+<section id="seismic-risk-and-housing-markets" class="level1">
+<h1>Seismic Risk and Housing Markets</h1>
+<div class="lead">
+<p>Lessons from the 2016 Kumamoto Earthquake</p>
+</div>
+<div class="byline">
+<p><strong>Anthony Rocher</strong> · Supervised by Sophie Buhnik and Florence Goffette-Nagot · Written at the Laboratory of Economic Engineering, Kobe University</p>
+</div>
+<section id="abstract" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="abstract">Abstract</h2>
+<div class="abstract">
+<p>This thesis studies how the Japanese residential market responds to seismic hazard exposure in the wake of the 2016 Kumamoto earthquake. I match listings from LIFULL HOME’S, a major real estate information platform, with official probabilistic seismic hazard maps. After sample restrictions, the main analysis covers 485,436 observations. An event-study difference-in-differences design compares the evolution of asking prices and time on market across hazard classes. I find no evidence of a lasting, uniform discount on asking prices in the most exposed areas. Time on market, by contrast, rises by about 10 days in the month of the earthquake and by about 6 days in the second month after the event. Drawing on housing economics and on the literature on risk perception, the thesis asks how a natural disaster can reshape residential market dynamics. It stresses the need to distinguish adjustments visible in listings from deeper shifts in beliefs, in completed transactions, and in the collective memory of disasters.</p>
+</div>
+<div class="meta-line">
+<p><strong>Keywords:</strong> housing market · seismic hazard · Japan · information · listing duration · vulnerability · residential inequality</p>
+</div>
+<div class="meta-line">
+<p><strong>JEL codes:</strong> R31, Q54, D83, G12</p>
+</div>
+</section>
 <section id="intuition" class="level2">
 <h2 class="anchored" data-anchor-id="intuition">Intuition</h2>
 <p>My master’s thesis investigates the social costs of being exposed to seismic risk. I decide to focus on the impacts of risk mapping on housing prices in exposed areas. The basic ideal goes as it follows:</p>
@@ -148,22 +145,32 @@ ul.task-list li input[type="checkbox"] {
 </figure>
 </div>
 </section>
-<section id="what-should-we-care" class="level2">
-<h2 class="anchored" data-anchor-id="what-should-we-care">What should we care?</h2>
-<p>Taking a step back, this work addresses the following questions: what is the risk premium people have to pay to live in safer places? Are people willing to stay in areas under the threat of natural disasters? Are housing spatial inequalities being reshaped by risk mapping to some extent? Are they even aware of such threats, despite the sensitization policies?</p>
-<p>As for Japan, this is a particularly burning issue. The country frequently experience earthquakes, and it is likely to be struck by what is called a mega-earthquake in the next 30 years (Nankai Through), experts say. On a global scale, The so-called “The big One” mega-earthquake is believed to strike Asia as well as along Western North America. The important thing with earthquakes is that one cannot tell when they occur, so that it threatens everywhere every time.</p>
-<p>The same logic may apply to climate change. As other types of natural disasters are increasing (such as floods, droughts and typhoons among others), investors as well as policy makers may be interested in the real cost of investing in this type of areas.</p>
+<section id="why-it-matters" class="level2">
+<h2 class="anchored" data-anchor-id="why-it-matters">Why it matters</h2>
+<ul>
+<li><strong>Risk capitalization.</strong> Whether housing prices incorporate seismic information determines whether they can act as a signal of underlying risk, and how large the “safety premium” on less exposed locations is.</li>
+<li><strong>Information and attention.</strong> A weak price response does not by itself show that beliefs did not change: asking prices can be sticky, the mix of listed properties can shift, and residential alternatives can be limited.</li>
+<li><strong>Distributional stakes.</strong> If new information makes safe places relatively more expensive, they may become less accessible to lower-income households. Listings alone cannot measure this, but they help frame the question.</li>
+<li><strong>A broader agenda.</strong> With rising exposure to floods, typhoons and wildfires, the same mechanisms matter for climate-related risks.</li>
+</ul>
 </section>
 <section id="contribution" class="level2">
 <h2 class="anchored" data-anchor-id="contribution">Contribution</h2>
-<p>This work relies on many papers that have studied the impact of earthquakes, and other types of natural disasters (see literature review section ???). The papers brings two contributions to the existing literature:</p>
-<ul>
-<li><p>It investigates the housing market, including the rental market, thanks to the use of a new data set not used in previous studies.</p></li>
-<li><p>It includes a panel survey and bridges a gap between objective risk impact and subjective perception.</p></li>
-</ul>
+<p>The thesis contributes to work on disaster risk in housing markets. Relative to existing Japanese studies, which rely on household panels <span class="citation" data-cites="naoi_earthquake_2009">[@naoi_earthquake_2009]</span>, information disclosure <span class="citation" data-cites="hidano_effect_2015">[@hidano_effect_2015]</span> or transaction prices in five cities <span class="citation" data-cites="ikefuji2022">[@ikefuji2022]</span>, it offers:</p>
+<ol type="1">
+<li><strong>A joint view of prices and liquidity</strong>: asking prices <em>and</em> time on market for detached houses, around a precisely dated event.</li>
+<li><strong>A fine spatial design</strong>: each listing is matched to a 250 m × 250 m hazard cell, and identification comes from within-prefecture, within-month contrasts.</li>
+<li><strong>An interdisciplinary reading</strong>: hazard, exposure and vulnerability are kept distinct, and the results are discussed in dialogue with geography, sociology and the psychology of risk.</li>
+</ol>
+</section>
+<section id="acknowledgments" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="acknowledgments">Acknowledgments</h2>
+<p>I am deeply grateful to Florence Goffette-Nagot and Sophie Buhnik for their time and invaluable comments. I also thank Professor Atsushi Koike, who welcomed me to his laboratory in the Department of Economic Engineering at Kobe University; Sophie Hatte, who made it possible for me to access new data; Professors Hajime Seya and Toshimori Otazawa for their expert advice during seminar presentations; and the Japanese students of the laboratory, who made my stay most enjoyable.</p>
 
 
 </section>
+</section>
+</div>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

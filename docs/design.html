@@ -20,41 +20,6 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-/* CSS for syntax highlighting */
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-  { counter-reset: source-line 0; }
-pre.numberSource code > span
-  { position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-  { content: counter(source-line);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-  }
-pre.numberSource { margin-left: 3em;  padding-left: 4px; }
-div.sourceCode
-  {   }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
-}
 /* CSS for citations */
 div.csl-bib-body { }
 div.csl-entry {
@@ -193,9 +158,14 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#a-theoritical-framework" id="toc-a-theoritical-framework" class="nav-link active" data-scroll-target="#a-theoritical-framework">A theoritical framework</a></li>
-  <li><a href="#the-empirical-strategy" id="toc-the-empirical-strategy" class="nav-link" data-scroll-target="#the-empirical-strategy">The empirical strategy</a></li>
-  <li><a href="#empirical-strategy-2" id="toc-empirical-strategy-2" class="nav-link" data-scroll-target="#empirical-strategy-2">Empirical strategy (2)</a></li>
+  <li><a href="#theoretical-framework" id="toc-theoretical-framework" class="nav-link active" data-scroll-target="#theoretical-framework">Theoretical framework</a>
+  <ul class="collapse">
+  <li><a href="#compensation-for-a-difference-in-perceived-risk" id="toc-compensation-for-a-difference-in-perceived-risk" class="nav-link" data-scroll-target="#compensation-for-a-difference-in-perceived-risk">Compensation for a difference in perceived risk</a></li>
+  <li><a href="#the-information-channel" id="toc-the-information-channel" class="nav-link" data-scroll-target="#the-information-channel">The information channel</a></li>
+  </ul></li>
+  <li><a href="#identification" id="toc-identification" class="nav-link" data-scroll-target="#identification">Identification</a></li>
+  <li><a href="#event-study-specification" id="toc-event-study-specification" class="nav-link" data-scroll-target="#event-study-specification">Event-study specification</a></li>
+  <li><a href="#static-sensitivity-design" id="toc-static-sensitivity-design" class="nav-link" data-scroll-target="#static-sensitivity-design">Static sensitivity design</a></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 </nav>
@@ -222,67 +192,147 @@ window.Quarto = {
 </header>
 
 
-<section id="a-theoritical-framework" class="level3">
-<h3 class="anchored" data-anchor-id="a-theoritical-framework">A theoritical framework</h3>
-<p>Let <span class="math inline">\(p\)</span> denote the subjective probability that a property will be hit by an earthquake. <span class="math inline">\(p\)</span> depends on both the information set <span class="math inline">\(i\)</span> that individuals possess about seismic risks (such as recent events, media coverage, etc.), and <span class="math inline">\(r\)</span>, the objective attributes that make earthquakes more likely to occur, such as being located on seismic faults. Note that <span class="math inline">\(\pi\)</span>, the objective probability of an earthquake, is included in <span class="math inline">\(i\)</span> in our case, since maps are provided and publicly available.</p>
-<p>The Hedonic Price Function is given by: <span class="math display">\[
-P = P(Z, r, p(i, r))
-\]</span></p>
-<p>where <span class="math inline">\(P\)</span> denotes the price of the house and <span class="math inline">\(Z\)</span> denotes an additional set of structural, environmental, and locational characteristics not related to the seismic hazard maps.</p>
-<p>Following <span class="citation" data-cites="brookshire_test_1985">Brookshire et al. (<a href="#ref-brookshire_test_1985" role="doc-biblioref">1985</a>)</span>, the decision of agents is modeled using a state-dependent expected utility function: <span class="math display">\[
-EU = p(i, r) \cdot U^E[Z, r, Q] + (1 - p(i, r)) \cdot U^{NE}[Z, r, Q],
-\]</span> where <span class="math inline">\(U^E(\cdot)\)</span> is the homeowner’s utility in the event of an earthquake, and <span class="math inline">\(U^{NE}(\cdot)\)</span> is the homeowner’s utility when no such event occurs. Here, <span class="math inline">\(Q\)</span> is a composite commodity, and the budget constraint of the homeowner is: <span class="math display">\[
-M = P(Z, r, p(i, r)) + Q.
-\]</span></p>
-<p>Maximizing expected utility with respect to <span class="math inline">\(p\)</span>, subject to the budget constraint, and then dividing by the expected marginal utility of income yields: <span class="math display">\[
-\frac{\partial P}{\partial p} = \frac{U^{E} - U^{NE}}{p(i,r)\frac{\partial U^{E}}{\partial Q} + \left(1 - p(i,r)\right)\frac{\partial U^{NE}}{\partial Q}}.
-\]</span></p>
+<section id="theoretical-framework" class="level2">
+<h2 class="anchored" data-anchor-id="theoretical-framework">Theoretical framework</h2>
+<p>I assume that households have information on seismic risk and can take it into account when choosing where to live. In the hedonic approach, safety is a housing attribute, like structural or neighbourhood characteristics, except that it has a random component. Holding other characteristics fixed, a higher expected loss can lower the price a household is willing to pay <span class="citation" data-cites="exputil">(<a href="#ref-exputil" role="doc-biblioref">Ehrlich and Becker 1972</a>)</span>. “Hedonic” here refers to the price of a composite good broken down into its characteristics, not to a measure of pleasure; and “all else equal” isolates a dimension conceptually, without implying that the observed properties are materially or socially interchangeable.</p>
+<p>Let <span class="math inline">\(p\)</span> be the subjective probability that a dwelling is hit by an earthquake. It depends on the information set <span class="math inline">\(i\)</span> (a recent event, its media coverage) and on <span class="math inline">\(r\)</span>, the objective characteristics that make an earthquake more likely, such as proximity to faults. The hedonic price function is</p>
+<p><span id="eq-hpf"><span class="math display">\[
+P = P\big(Z, r, p(i, r)\big),
+\tag{1}\]</span></span></p>
+<p>where <span class="math inline">\(Z\)</span> collects structural, environmental and locational characteristics distinct from the information contained in hazard maps. Following <span class="citation" data-cites="brookshire_test_1985">Brookshire et al. (<a href="#ref-brookshire_test_1985" role="doc-biblioref">1985</a>)</span>, location choice is represented by a state-dependent expected utility function,</p>
+<p><span id="eq-eu"><span class="math display">\[
+EU = p(i, r)\, U^{E}[Z, r, Q] + \big(1 - p(i, r)\big)\, U^{NE}[Z, r, Q],
+\tag{2}\]</span></span></p>
+<p>where <span class="math inline">\(U^{E}\)</span> and <span class="math inline">\(U^{NE}\)</span> denote the owner’s utility when an earthquake does and does not occur, and <span class="math inline">\(Q\)</span> is a composite good. The budget constraint is</p>
+<p><span id="eq-budget"><span class="math display">\[
+M = P\big(Z, r, p(i, r)\big) + Q.
+\tag{3}\]</span></span></p>
+<section id="compensation-for-a-difference-in-perceived-risk" class="level3">
+<h3 class="anchored" data-anchor-id="compensation-for-a-difference-in-perceived-risk">Compensation for a difference in perceived risk</h3>
+<p>The subjective probability <span class="math inline">\(p\)</span> is not something the household chooses. I instead consider the monetary compensation that keeps expected utility constant when a difference in perceived risk is attached to the dwelling. Holding <span class="math inline">\(Z\)</span>, <span class="math inline">\(r\)</span> and <span class="math inline">\(M\)</span> fixed, totally differentiating expected utility after substituting <span class="math inline">\(Q = M - P\)</span> gives the slope of willingness to pay:</p>
+<p><span id="eq-slope"><span class="math display">\[
+\frac{\partial P}{\partial p} = \frac{U^{E} - U^{NE}}{p(i, r)\,\dfrac{\partial U^{E}}{\partial Q} + \big(1 - p(i, r)\big)\,\dfrac{\partial U^{NE}}{\partial Q}} &lt; 0.
+\tag{4}\]</span></span></p>
+<p>The inequality requires that an earthquake lowers utility (<span class="math inline">\(U^{E} &lt; U^{NE}\)</span>) and that the marginal utility of <span class="math inline">\(Q\)</span> is positive in both states. It does not by itself characterize risk aversion, which refers to the curvature of preferences; and reading this slope as a hedonic price gradient further requires a tangency condition at equilibrium.</p>
 </section>
-<section id="the-empirical-strategy" class="level3">
-<h3 class="anchored" data-anchor-id="the-empirical-strategy">The empirical strategy</h3>
-<p>Most of the papers set risk as a property attribute, and the use hedonic price approach as introduced by <span class="citation" data-cites="rosen1974">Rosen (<a href="#ref-rosen1974" role="doc-biblioref">1974</a>)</span>. This approach uses DiD terminology:</p>
+<section id="the-information-channel" class="level3">
+<h3 class="anchored" data-anchor-id="the-information-channel">The information channel</h3>
+<p>Let <span class="math inline">\(\Delta i = i_1 - i_0 &gt; 0\)</span> denote an increase in the salience or informational content of risk. Its effect on beliefs is not presumed to be positive: a distant event may leave the appraisal of local danger unchanged. Holding <span class="math inline">\(r\)</span> and <span class="math inline">\(Z\)</span> constant, and assuming that <span class="math inline">\(i\)</span> operates only through <span class="math inline">\(p(i, r)\)</span>, the chain rule gives</p>
+<p><span id="eq-info"><span class="math display">\[
+\frac{\partial P}{\partial i} = \frac{\partial P}{\partial p}\,\frac{\partial p}{\partial i}
+= \left[\frac{U^{E} - U^{NE}}{p(i, r)\,\dfrac{\partial U^{E}}{\partial Q} + \big(1 - p(i, r)\big)\,\dfrac{\partial U^{NE}}{\partial Q}}\right]\frac{\partial p}{\partial i}.
+\tag{5}\]</span></span></p>
+<p>When <span class="math inline">\(\partial p / \partial i = 0\)</span>, this channel produces no adjustment; when <span class="math inline">\(\partial p / \partial i &gt; 0\)</span>, it lowers willingness to pay for the dwelling.</p>
+<div class="callout callout-style-simple callout-important no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>The converse does not hold empirically.</strong> An insignificant price coefficient in listings does not imply that beliefs were unchanged. Asking prices, transaction prices and reservation prices are different objects, and several supply-side or selection mechanisms can intervene. <a href="#eq-info" class="quarto-xref">Equation&nbsp;5</a> separates two conceptual relations, the <em>valuation</em> of a change in probability and the <em>revision</em> of that probability after new information, which keeps preferences and beliefs distinct.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="identification" class="level2">
+<h2 class="anchored" data-anchor-id="identification">Identification</h2>
+<p>The analysis brings together three objects: real estate listings, a spatial hazard classification and a dated event. Households, their beliefs and their transactions are not directly observed.</p>
+<p><strong>Difference-in-differences around 16 April 2016.</strong> Highly exposed properties form the treated group and weakly exposed properties the comparison group. Interpreting their differential evolution as an effect of the shock requires, among other things, that their trajectories would have been parallel absent the earthquake. Levels may differ; the assumption concerns counterfactual <em>trends</em>. The pre-trend tests reported in <a href="results.qmd">Results</a> reveal pre-shock gaps, so the estimates are best read as conditional contrasts whose causal interpretation remains fragile.</p>
+<p><strong>Treatment definition.</strong></p>
 <p><span class="math display">\[
-\ln P_{it} = \alpha_0 + \sum_{j=1}^{J} \alpha_j Z_{ij} + \beta r_i + \gamma Exposed_i + \delta Post_{it} + \theta_t (Post_{it} \times Exposed_i) + \varepsilon_{it}
+\text{Exposed}_i =
+\begin{cases}
+0 &amp; \text{if } p_i &lt; 6\%,\\
+1 &amp; \text{if } p_i &gt; 26\%,
+\end{cases}
+\qquad \text{listings with } 6\% \le p_i \le 26\% \text{ are dropped.}
 \]</span></p>
-<p>- <span class="math inline">\(\ln P_{it}\)</span>: log property price for unit <span class="math inline">\(i\)</span> at time <span class="math inline">\(t\)</span></p>
-<p>- <span class="math inline">\(Z_{ij}\)</span>: vector of property and location controls</p>
-<p>- <span class="math inline">\(r_i\)</span>: location fixed effects (prefectures)</p>
-<p>- <span class="math inline">\(Exposed_i\)</span>: baseline seismic risk exposure (over <span class="math inline">\(p = 0.3\)</span>)</p>
-<p>- <span class="math inline">\(Post_{it}\)</span>: earthquake occurrence/intensity at time <span class="math inline">\(t\)</span></p>
-<p>- <span class="math inline">\(Post_{it} \times Exposed_i\)</span>: interaction capturing heterogeneous effects</p>
-<p>In practice, this is my first attempt:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">regress</span> log_price <span class="co">///</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    sqft age <span class="co">///</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    parking_y <span class="co">///</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    walk_distance1 super_distance hospital_distance park_distance <span class="co">///</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    pop_total_linear <span class="co">///</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    employement_linear_rate <span class="co">///</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    net_migration <span class="co">///</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    foreigners_linear_share <span class="co">///</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    c.earthquake##c.seismic <span class="co">///</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    i.prefecture, <span class="kw">robust</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This split separates categories that are far apart on the hazard scale; it does not assume that households read or interpret maps in the same way. Separating the groups sharpens the contrast but does not guarantee the absence of interference between units (SUTVA): spatial interactions or substitution between market segments may remain across thresholds.</p>
+<p><strong>Relative time.</strong> <span class="math inline">\(k_t\)</span> is the number of months between a listing’s first publication and the earthquake. Observations more than twelve months before (after) the event are pooled into <span class="math inline">\(k = -12\)</span> (<span class="math inline">\(k = 12\)</span>): the terminal categories are bins, not single months. The month immediately before the earthquake, <span class="math inline">\(k = -1\)</span>, is the omitted reference <span class="citation" data-cites="miller_introductory_2023">(<a href="#ref-miller_introductory_2023" role="doc-biblioref"><strong>miller_introductory_2023?</strong></a>)</span>.</p>
+<p><strong>Excluding Kyūshū.</strong> Listings in Kyūshū, where Kumamoto is located, are excluded to limit the role of direct physical destruction, and the selection also mentions adjacent prefectures. This favours the informational dimension of the shock but does not fully isolate it: indirect economic effects, relocations or demand spillovers can extend beyond the affected region.</p>
+<p><strong>Fixed effects.</strong> Prefecture × year-month fixed effects absorb factors common to listings in the same prefecture and month (local economic conditions, housing policy, seasonality), insofar as they affect both exposure classes alike. The contrast therefore rests on relative changes <em>within</em> prefectures. It does not neutralize a shock that would affect the exposed and unexposed groups of the same prefecture differently.</p>
 </section>
-<section id="empirical-strategy-2" class="level2">
-<h2 class="anchored" data-anchor-id="empirical-strategy-2">Empirical strategy (2)</h2>
-<p><span class="math display">\[
-\ln P_{it} = \alpha_0 + \sum_{j=1}^{J} \alpha_j Z_{ij} + \beta r_i + \gamma Exposed_i + \delta Post_{it} + \theta_t (Post_{it} \times Exposed_i \times Distance_i) + \varepsilon_{it}
-\]</span></p>
+<section id="event-study-specification" class="level2">
+<h2 class="anchored" data-anchor-id="event-study-specification">Event-study specification</h2>
+<p><span id="eq-es"><span class="math display">\[
+Y_{ipt} = \alpha_i^{\text{Exposed}} + \sum_{\substack{k=-12 \\ k \neq -1}}^{12} \beta_k \,\big(\text{Exposed}_i \times \mathbb{1}\{k_t = k\}\big) + X_{it}'\gamma + \mu_{p(i),t} + \varepsilon_{ipt}
+\tag{6}\]</span></span></p>
+<table class="caption-top table">
+<caption>Notation</caption>
+<colgroup>
+<col style="width: 25%">
+<col style="width: 75%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Symbol</th>
+<th style="text-align: left;">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(Y_{ipt}\)</span></td>
+<td style="text-align: left;">Log asking price, or total time on market (days)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\text{Exposed}_i\)</span></td>
+<td style="text-align: left;">High-hazard indicator (<span class="math inline">\(p_i &gt; 26\%\)</span> vs.&nbsp;<span class="math inline">\(p_i &lt; 6\%\)</span>)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\mathbb{1}\{k_t = k\}\)</span></td>
+<td style="text-align: left;">Relative-time indicator; <span class="math inline">\(k=-1\)</span> omitted; end bins pooled</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(X_{it}\)</span></td>
+<td style="text-align: left;">Rooms, floor area per room, number of storeys, building age, distance to the station, DID density, municipal mobility indicator, tsunami hazard</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\mu_{p(i),t}\)</span></td>
+<td style="text-align: left;">Prefecture × year-month fixed effects</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\varepsilon_{ipt}\)</span></td>
+<td style="text-align: left;">Error term, clustered by prefecture (19 clusters)</td>
+</tr>
+</tbody>
+</table>
+<p>The window from <span class="math inline">\(-12\)</span> to <span class="math inline">\(12\)</span> contains 25 relative-time categories; with <span class="math inline">\(k=-1\)</span> normalized to zero, 24 dynamic coefficients are freely estimated. Pre-reference coefficients describe differences in trends before the shock; those for <span class="math inline">\(k \ge 0\)</span> describe post-shock gaps relative to the difference observed at <span class="math inline">\(k = -1\)</span>.</p>
+<div class="callout callout-style-simple callout-warning no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>Inference with few clusters.</strong> Standard errors are clustered at the prefecture level. This choice concerns dependence between residuals; it does not match the resolution of the exposure measure, which is far finer. With 19 clusters in the main estimation, inference calls for particular care <span class="citation" data-cites="cameron_practitioner_2015">(<a href="#ref-cameron_practitioner_2015" role="doc-biblioref"><strong>cameron_practitioner_2015?</strong></a>)</span>.</p>
+</div>
+</div>
+</div>
+<p><strong>Choice of fixed-effect level.</strong> Aggregating at the regional level absorbs less local variation than prefecture × year-month cells. Conversely, a finer geographic cross could leave few listings of both classes in some cells. The <a href="results.qmd#specification-variants-and-sensitivity">robustness section</a> reports estimates under regional fixed effects and alternative clustering.</p>
 </section>
-<section id="references" class="level2">
-
-
-
-
+<section id="static-sensitivity-design" class="level2">
+<h2 class="anchored" data-anchor-id="static-sensitivity-design">Static sensitivity design</h2>
+<p>A second exercise replaces the dynamic coefficients with a post-earthquake indicator whose upper bound <span class="math inline">\(w\)</span> varies from 1 to 12:</p>
+<p><span id="eq-static"><span class="math display">\[
+Y_{it} = \alpha_0 + \sum_{j=1}^{J} \alpha_j Z_{ij} + \beta r_i + \gamma\, \text{Exposed}_i + \delta\, \text{Post}^{w}_{it} + \theta_w \big(\text{Post}^{w}_{it} \times \text{Exposed}_i\big) + \varepsilon_{it},
+\tag{7}\]</span></span></p>
+<p>where <span class="math inline">\(\text{Post}^{w}_{it} = \mathbb{1}\{0 \le \text{RelMonth}_{it} \le w\}\)</span> covers <span class="math inline">\(w + 1\)</span> monthly categories, <span class="math inline">\(r_i\)</span> is the continuous hazard measure and <span class="math inline">\(Z_{ij}\)</span> the controls. <a href="#eq-static" class="quarto-xref">Equation&nbsp;7</a> does not include the prefecture × year-month fixed effects of <a href="#eq-es" class="quarto-xref">Equation&nbsp;6</a>: comparing the two exercises changes both the treatment of time and the specification of controls, so it is not a test isolating the width of the window.</p>
 </section>
-
-<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<section id="references" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
 <div id="ref-brookshire_test_1985" class="csl-entry" role="listitem">
 Brookshire, David S., Mark A. Thayer, John Tschirhart, and William D. Schulze. 1985. <span>“A <span>Test</span> of the <span>Expected</span> <span>Utility</span> <span>Model</span>: <span>Evidence</span> from <span>Earthquake</span> <span>Risks</span>.”</span> <em>Journal of Political Economy</em> 93 (2): 369–89. <a href="http://www.jstor.org/stable/1832182">http://www.jstor.org/stable/1832182</a>.
 </div>
-<div id="ref-rosen1974" class="csl-entry" role="listitem">
-Rosen, Sherwin. 1974. <span>“Hedonic Prices and Implicit Markets: Product Differentiation in Pure Competition.”</span> <em>Journal of Political Economy</em> 82 (1): 34–55. <a href="http://www.jstor.org/stable/1830899">http://www.jstor.org/stable/1830899</a>.
+<div id="ref-exputil" class="csl-entry" role="listitem">
+Ehrlich, Isaac, and Gary S. Becker. 1972. <span>“Market Insurance, Self-Insurance, and Self-Protection.”</span> <em>Journal of Political Economy</em> 80 (4): 623–48. <a href="https://doi.org/10.1086/259916">https://doi.org/10.1086/259916</a>.
 </div>
-</div></section></div></main> <!-- /main -->
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

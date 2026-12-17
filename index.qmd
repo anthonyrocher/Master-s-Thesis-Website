@@ -1,11 +1,37 @@
 ---
-title: "Seismic Hazard Mapping In Japan: effects on land and real estate prices"
-subtitle: "Under the supervision of Florence Goffette-Nagot (CERGIC) & Sophie Buhnik (ESPI)"
-format: html
-editor: visual
+pagetitle: "Seismic Risk and Housing Markets — Anthony Rocher"
+description: "Master's thesis (ENS de Lyon, 2026): how the 2016 Kumamoto earthquake shaped asking prices and time on market for Japanese houses, by seismic hazard exposure."
+toc: false
 ---
 
-This website shows my master’s thesis in progress and will be updated frequently. Its main objectives are to present real-time progress to my supervisors and to showcase my code, as well as beautiful maps (stay tuned!)—since I really enjoy working with spatial data.
+::: hero
+::: eyebrow
+Master's Thesis · ENS de Lyon · August 2026
+:::
+
+# Seismic Risk and Housing Markets
+
+::: lead
+Lessons from the 2016 Kumamoto Earthquake
+:::
+
+::: byline
+**Anthony Rocher** · Supervised by Sophie Buhnik and Florence Goffette-Nagot · Written at the Laboratory of Economic Engineering, Kobe University
+:::
+
+## Abstract {.unnumbered}
+
+::: abstract
+This thesis studies how the Japanese residential market responds to seismic hazard exposure in the wake of the 2016 Kumamoto earthquake. I match listings from LIFULL HOME'S, a major real estate information platform, with official probabilistic seismic hazard maps. After sample restrictions, the main analysis covers 485,436 observations. An event-study difference-in-differences design compares the evolution of asking prices and time on market across hazard classes. I find no evidence of a lasting, uniform discount on asking prices in the most exposed areas. Time on market, by contrast, rises by about 10 days in the month of the earthquake and by about 6 days in the second month after the event. Drawing on housing economics and on the literature on risk perception, the thesis asks how a natural disaster can reshape residential market dynamics. It stresses the need to distinguish adjustments visible in listings from deeper shifts in beliefs, in completed transactions, and in the collective memory of disasters.
+:::
+
+::: meta-line
+**Keywords:** housing market · seismic hazard · Japan · information · listing duration · vulnerability · residential inequality
+:::
+
+::: meta-line
+**JEL codes:** R31, Q54, D83, G12
+:::
 
 ## Intuition
 
@@ -13,18 +39,21 @@ My master's thesis investigates the social costs of being exposed to seismic ris
 
 ![](images/pshm_2016_within_simplified_arrows.png){fig-align="center"}
 
-## What should we care?
+## Why it matters
 
-Taking a step back, this work addresses the following questions: what is the risk premium people have to pay to live in safer places? Are people willing to stay in areas under the threat of natural disasters? Are housing spatial inequalities being reshaped by risk mapping to some extent? Are they even aware of such threats, despite the sensitization policies?
-
-As for Japan, this is a particularly burning issue. The country frequently experience earthquakes, and it is likely to be struck by what is called a mega-earthquake in the next 30 years (Nankai Through), experts say. On a global scale, The so-called "The big One" mega-earthquake is believed to strike Asia as well as along Western North America. The important thing with earthquakes is that one cannot tell when they occur, so that it threatens everywhere every time.
-
-The same logic may apply to climate change. As other types of natural disasters are increasing (such as floods, droughts and typhoons among others), investors as well as policy makers may be interested in the real cost of investing in this type of areas.
+- **Risk capitalization.** Whether housing prices incorporate seismic information determines whether they can act as a signal of underlying risk, and how large the "safety premium" on less exposed locations is.
+- **Information and attention.** A weak price response does not by itself show that beliefs did not change: asking prices can be sticky, the mix of listed properties can shift, and residential alternatives can be limited.
+- **Distributional stakes.** If new information makes safe places relatively more expensive, they may become less accessible to lower-income households. Listings alone cannot measure this, but they help frame the question.
+- **A broader agenda.** With rising exposure to floods, typhoons and wildfires, the same mechanisms matter for climate-related risks.
 
 ## Contribution
 
-This work relies on many papers that have studied the impact of earthquakes, and other types of natural disasters (see literature review section ???). The papers brings two contributions to the existing literature:
+The thesis contributes to work on disaster risk in housing markets. Relative to existing Japanese studies, which rely on household panels [@naoi_earthquake_2009], information disclosure [@hidano_effect_2015] or transaction prices in five cities [@ikefuji2022], it offers:
 
--   It investigates the housing market, including the rental market, thanks to the use of a new data set not used in previous studies.
+1. **A joint view of prices and liquidity**: asking prices *and* time on market for detached houses, around a precisely dated event.
+2. **A fine spatial design**: each listing is matched to a 250 m × 250 m hazard cell, and identification comes from within-prefecture, within-month contrasts.
+3. **An interdisciplinary reading**: hazard, exposure and vulnerability are kept distinct, and the results are discussed in dialogue with geography, sociology and the psychology of risk.
 
--   It includes a panel survey and bridges a gap between objective risk impact and subjective perception.
+## Acknowledgments {.unnumbered}
+
+I am deeply grateful to Florence Goffette-Nagot and Sophie Buhnik for their time and invaluable comments. I also thank Professor Atsushi Koike, who welcomed me to his laboratory in the Department of Economic Engineering at Kobe University; Sophie Hatte, who made it possible for me to access new data; Professors Hajime Seya and Toshimori Otazawa for their expert advice during seminar presentations; and the Japanese students of the laboratory, who made my stay most enjoyable.
