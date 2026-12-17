@@ -162,7 +162,7 @@
 <section id="intuition" class="slide level2">
 <h2>Intuition</h2>
 
-<img data-src="images/pshm_2016_within_simplified_arrows.png" class="quarto-figure quarto-figure-center r-stretch"></section>
+<img data-src="images/risk_map_simple.png" class="quarto-figure quarto-figure-center r-stretch"></section>
 <section id="research-question-motivation" class="slide level2">
 <h2>Research Question &amp; Motivation</h2>
 <div title="Research Question">
@@ -184,27 +184,6 @@
 <li class="fragment">in the long run, might drive <strong>inequalities</strong></li>
 <li class="fragment"><strong>Intensifying disasters</strong>: floods, hurricanes, wildfires, and droughts.</li>
 </ul>
-</section>
-<section id="theoretical-part" class="slide level2">
-<h2>Theoretical Part</h2>
-<div class="callout callout-caution callout-titled callout-style-default">
-<div class="callout-body">
-<div class="callout-title">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<p><strong>Still in progress</strong></p>
-</div>
-<div class="callout-content">
-<p>Let <span class="math inline">\(p\)</span> be the subjective probability of a earthquake to happen. <span class="math inline">\(p\)</span> depends on <span class="math inline">\(i\)</span>, the information set available, and <span class="math inline">\(r\)</span>, the objective attributes that make such an event more likely. Then the HPF is:</p>
-<p><span class="math display">\[P = P(Z, r, p(i, r))\]</span></p>
-<p>Expected utility becomes:</p>
-<p><span class="math inline">\(EU = p(i, r) \cdot U^E[Z, r, Q] + (1 - p(i, r)) \cdot U^{NE}[Z, r, Q]\)</span></p>
-<p>Given the budget constraint <span class="math inline">\(M = P(Z, r, p(i, r)) + Q\)</span> (with <span class="math inline">\(Q\)</span> being a composite commodity), the maximization of utility is given by:</p>
-<p><span class="math inline">\(\frac{\partial P}{\partial p}=\frac{U^{E} - U^{NE}}{p(i,r)\frac{\partial U^{E}}{\partial Q}+\left(1 - p(i,r)\right)\frac{\partial U^{NE}}{\partial Q}}\)</span></p>
-</div>
-</div>
-</div>
 </section>
 <section id="empirical-analysis-a-literature-review" class="slide level2">
 <h2>Empirical Analysis: A Literature Review</h2>
@@ -295,101 +274,15 @@
 </section>
 <section id="empirical-strategy-1" class="slide level2">
 <h2>Empirical Strategy (1)</h2>
-<p>Difference-in-Differences Methodology</p>
-<ul>
-<li class="fragment">Treated group: <span style="color: #6B0080;"><span class="math inline">\(p &gt; 0.26\)</span></span></li>
-<li class="fragment">Control group: <span style="color: #FFD700;"><span class="math inline">\(p &lt; 0.06\)</span></span></li>
-<li class="fragment">I discard the observations with intermediate values</li>
-<li class="fragment">Let’s denote <span class="math inline">\(\text{Exposed}_i = \begin{cases} 1 &amp; \text{if } p_i &gt; 0.26 \\ 0 &amp; \text{if } p_i &lt; 0.06 \end{cases}\)</span></li>
-<li class="fragment">I may consider a continuous treatment in the future</li>
-<li class="fragment">But what about the <strong>information shocks</strong>?</li>
-</ul>
 </section>
-<section id="empirical-strategy-1-1" class="slide level2">
-<h2>Empirical Strategy (1)</h2>
-<p>Difference-in-Differences Methodology</p>
-<ul>
-<li class="fragment">I consider the <strong>earthquakes of intensity 5 or more</strong>.</li>
-<li class="fragment">I will call them “big earthquakes”.</li>
-</ul>
-<div class="fragment">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="images/eq_timeline-01.png" class="quarto-figure quarto-figure-center"></p>
-</figure>
-</div>
-</div>
-</section>
-<section id="descriptive-statistics" class="slide level2">
-<h2>Descriptive statistics</h2>
-
-<img data-src="images/pricehouse_time_byexposed_eq.png" class="quarto-figure quarto-figure-center r-stretch"></section>
-<section id="empirical-strategy-2" class="slide level2">
-<h2>Empirical Strategy (2)</h2>
-<div title="In progress">
-<div class="callout callout-warning callout-titled callout-style-default">
-<div class="callout-body">
-<div class="callout-title">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<p><strong>In progress</strong></p>
-</div>
-<div class="callout-content">
-<div style="font-size: 0.8em; text-align: center;">
-<p><span class="math display">\[
-\begin{aligned}
-\ln P_{it} = \alpha_0 &amp;+ \sum_{j=1}^{J} \alpha_j Z_{ij} + \beta r_i + \gamma Exposed_i + \delta Post_{it} \\
-&amp;+ \theta_t (Post_{it} \times Exposed_i) + \varepsilon_{it}
-\end{aligned}
-\]</span></p>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div style="font-size: 0.6em; line-height: 1.2;">
-<ul>
-<li><span class="math inline">\(ln P_{it}\)</span>: Log Price</li>
-<li><span class="math inline">\(Z_{ij}\)</span>: vector of property and location controls</li>
-<li><span class="math inline">\(r_i\)</span>: prefecture and year fixed effects</li>
-<li><span class="math inline">\(Exposed_i\)</span>: baseline seismic risk exposure</li>
-<li><span class="math inline">\(Post_{it}\)</span>: Announce <span class="math inline">\(i\)</span> is published <span class="math inline">\(x\)</span> days after a “big earthquake”. Right now <span class="math inline">\(x = 30\)</span>.</li>
-<li><span class="math inline">\(Post_{it} \times Exposed_i\)</span>: interaction capturing treatment effects</li>
-</ul>
-</div>
+<section id="empirical-strategy" class="slide level2">
+<h2>Empirical Strategy</h2>
 </section>
 <section id="results" class="slide level2">
 <h2>Results</h2>
-<div style="display: flex; justify-content: center; align-items: center; height: 70vh;">
-  <style>
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    .loader {
-      width: 50px; height: 50px;
-      border: 5px solid #333;
-      border-top-color: white;
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-    }
-  </style>
-  <div class="loader"></div>
-</div>
 </section>
 <section id="in-the-near-future" class="slide level2">
 <h2>In the near future</h2>
-<p>Things I have to work on:</p>
-<ul>
-<li>Redo the regression tables with a cleaner code</li>
-<li>Select the right controls</li>
-<li>Think about the FE</li>
-<li>Generate more descriptive statistics</li>
-</ul>
-<p>Caveats:</p>
-<ul>
-<li>No control for other types of risk</li>
-</ul>
 </section>
 <section id="references" class="slide level2 smaller scrollable">
 <h2>References</h2>

@@ -4,7 +4,9 @@ editor: visual
 
 # Slides
 
-You may find the paper slides. Frequently updated.
+::: callout-caution
+I am redoing the analysis in my spare time. The slides are empty for now.
+:::
 
 <iframe src="slides.html" width="100%" height="500px" style="border:2px solid blue;">
 
@@ -12,4 +14,10 @@ You may find the paper slides. Frequently updated.
 
 # Paper
 
-Here is the associated paper. Still at an early stage.
+::: callout-tip
+This is the most updated version of my work. It is in French because I applied for the C. Polak Prize, which honors the best French master’s theses on Japan—a competition for which one of the requirements is that the work be written in French.
+:::
+
+<iframe src="draft.pdf" width="100%" height="500px" style="border:2px solid blue;">
+
+</iframe>

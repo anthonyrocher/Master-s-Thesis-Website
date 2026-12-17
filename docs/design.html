@@ -165,7 +165,6 @@ window.Quarto = {
   </ul></li>
   <li><a href="#identification" id="toc-identification" class="nav-link" data-scroll-target="#identification">Identification</a></li>
   <li><a href="#event-study-specification" id="toc-event-study-specification" class="nav-link" data-scroll-target="#event-study-specification">Event-study specification</a></li>
-  <li><a href="#static-sensitivity-design" id="toc-static-sensitivity-design" class="nav-link" data-scroll-target="#static-sensitivity-design">Static sensitivity design</a></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 </nav>
@@ -309,14 +308,6 @@ Y_{ipt} = \alpha_i^{\text{Exposed}} + \sum_{\substack{k=-12 \\ k \neq -1}}^{12} 
 </div>
 </div>
 <p><strong>Choice of fixed-effect level.</strong> Aggregating at the regional level absorbs less local variation than prefecture × year-month cells. Conversely, a finer geographic cross could leave few listings of both classes in some cells. The <a href="results.qmd#specification-variants-and-sensitivity">robustness section</a> reports estimates under regional fixed effects and alternative clustering.</p>
-</section>
-<section id="static-sensitivity-design" class="level2">
-<h2 class="anchored" data-anchor-id="static-sensitivity-design">Static sensitivity design</h2>
-<p>A second exercise replaces the dynamic coefficients with a post-earthquake indicator whose upper bound <span class="math inline">\(w\)</span> varies from 1 to 12:</p>
-<p><span id="eq-static"><span class="math display">\[
-Y_{it} = \alpha_0 + \sum_{j=1}^{J} \alpha_j Z_{ij} + \beta r_i + \gamma\, \text{Exposed}_i + \delta\, \text{Post}^{w}_{it} + \theta_w \big(\text{Post}^{w}_{it} \times \text{Exposed}_i\big) + \varepsilon_{it},
-\tag{7}\]</span></span></p>
-<p>where <span class="math inline">\(\text{Post}^{w}_{it} = \mathbb{1}\{0 \le \text{RelMonth}_{it} \le w\}\)</span> covers <span class="math inline">\(w + 1\)</span> monthly categories, <span class="math inline">\(r_i\)</span> is the continuous hazard measure and <span class="math inline">\(Z_{ij}\)</span> the controls. <a href="#eq-static" class="quarto-xref">Equation&nbsp;7</a> does not include the prefecture × year-month fixed effects of <a href="#eq-es" class="quarto-xref">Equation&nbsp;6</a>: comparing the two exercises changes both the treatment of time and the specification of controls, so it is not a test isolating the width of the window.</p>
 </section>
 <section id="references" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="references">References</h2>

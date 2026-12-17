@@ -88,7 +88,7 @@
     "href": "paper.html",
     "title": "Slides",
     "section": "",
-    "text": "Slides\nYou may find the paper slides. Frequently updated.\n\n\n\n\nPaper\nHere is the associated paper. Still at an early stage."
+    "text": "Slides\n\n\n\n\n\n\nCaution\n\n\n\nI am redoing the analysis in my spare time. The slides are empty for now.\n\n\n\n\n\n\nPaper\n\n\n\n\n\n\nTip\n\n\n\nThis is the most updated version of my work. It is in French because I applied for the C. Polak Prize, which honors the best French master’s theses on Japan—a competition for which one of the requirements is that the work be written in French."
   },
   {
     "objectID": "paper.html#presentation",
@@ -137,7 +137,7 @@
     "href": "slides.html#empirical-strategy",
     "title": "Master’s Thesis Seminar",
     "section": "Empirical Strategy",
-    "text": "Empirical Strategy\n\\[\n\\begin{aligned}\n\\ln P_{it} = \\alpha_0 &+ \\sum_{j=1}^{J} \\alpha_j Z_{ij} + \\beta r_i + \\gamma Seismic_i + \\delta Earthquake_{it} \\\\\n&+ \\theta_t (Earthquake_{it} \\times Seismic_i) + \\varepsilon_{it}\n\\end{aligned}\n\\]\n\n\\(Z_{ij}\\): vector of property and location controls\n\\(r_i\\): location fixed effects (prefectures)\n\\(Seismic_i\\): baseline seismic risk exposure (over \\(p = 0.3\\))\n\\(Earthquake_{it}\\): earthquake occurrence/intensity at time \\(t\\)\n\\(Earthquake_{it} \\times Seismic_i\\): interaction capturing heterogeneous effects"
+    "text": "Empirical Strategy"
   },
   {
     "objectID": "slides.html#references",
@@ -319,7 +319,7 @@
     "href": "slides.html#empirical-strategy-1",
     "title": "Master’s Thesis Seminar",
     "section": "Empirical Strategy (1)",
-    "text": "Empirical Strategy (1)\nDifference-in-Differences Methodology\n\nTreated group: \\(p &gt; 0.26\\)\nControl group: \\(p &lt; 0.06\\)\nI discard the observations with intermediate values\nLet’s denote \\(\\text{Exposed}_i = \\begin{cases} 1 & \\text{if } p_i &gt; 0.26 \\\\ 0 & \\text{if } p_i &lt; 0.06 \\end{cases}\\)\nI may consider a continuous treatment in the future\nBut what about the information shocks?"
+    "text": "Empirical Strategy (1)"
   },
   {
     "objectID": "slides.html#empirical-strategy-2",
@@ -494,7 +494,7 @@
     "href": "slides.html#in-the-near-future",
     "title": "Master’s Thesis Seminar",
     "section": "In the near future",
-    "text": "In the near future\nThings I have to work on:\n\nRedo the regression tables with a cleaner code\nSelect the right controls\nThink about the FE\nGenerate more descriptive statistics\n\nCaveats:\n\nNo control for other types of risk"
+    "text": "In the near future"
   },
   {
     "objectID": "index.html#why-should-we-care",

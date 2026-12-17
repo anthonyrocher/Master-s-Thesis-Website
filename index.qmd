@@ -37,7 +37,7 @@ This thesis studies how the Japanese residential market responds to seismic haza
 
 My master's thesis investigates the social costs of being exposed to seismic risk. I decide to focus on the impacts of risk mapping on housing prices in exposed areas. The basic ideal goes as it follows:
 
-![](images/pshm_2016_within_simplified_arrows.png){fig-align="center"}
+![](images/risk_map_simple){fig-align="center"}
 
 ## Why it matters
 

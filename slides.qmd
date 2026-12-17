@@ -16,7 +16,7 @@ bibliography: references.bib
 
 ## Intuition
 
-![](images/pshm_2016_within_simplified_arrows.png){fig-align="center"}
+![](images/risk_map_simple.png){fig-align="center"}
 
 ## Research Question & Motivation
 
@@ -32,23 +32,6 @@ How information shocks such as natural disasters modify risk aversion in housing
 -   **Intensifying disasters**: floods, hurricanes, wildfires, and droughts.
 :::
 
-## Theoretical Part
-
-::: callout-caution
-## Still in progress
-
-Let $p$ be the subjective probability of a earthquake to happen. $p$ depends on $i$, the information set available, and $r$, the objective attributes that make such an event more likely. Then the HPF is:
-
-$$P = P(Z, r, p(i, r))$$
-
-Expected utility becomes:
-
-$EU = p(i, r) \cdot U^E[Z, r, Q] + (1 - p(i, r)) \cdot U^{NE}[Z, r, Q]$
-
-Given the budget constraint $M = P(Z, r, p(i, r)) + Q$ (with $Q$ being a composite commodity), the maximization of utility is given by:
-
-$\frac{\partial P}{\partial p}=\frac{U^{E} - U^{NE}}{p(i,r)\frac{\partial U^{E}}{\partial Q}+\left(1 - p(i,r)\right)\frac{\partial U^{NE}}{\partial Q}}$
-:::
 
 ## Empirical Analysis: A Literature Review
 
@@ -138,87 +121,10 @@ $p > 0.26$
 
 ## Empirical Strategy (1)
 
-Difference-in-Differences Methodology
-
-::: incremental
--   Treated group: [$p > 0.26$]{style="color: #6B0080;"}
--   Control group: [$p < 0.06$]{style="color: #FFD700;"}
--   I discard the observations with intermediate values
--   Let's denote $\text{Exposed}_i = \begin{cases} 1 & \text{if } p_i > 0.26 \\ 0 & \text{if } p_i < 0.06 \end{cases}$
--   I may consider a continuous treatment in the future
--   But what about the **information shocks**?
-:::
-
-## Empirical Strategy (1)
-
-Difference-in-Differences Methodology
-
-::: incremental
--   I consider the **earthquakes of intensity 5 or more**.
--   I will call them "big earthquakes".
-:::
-
-::: fragment
-![](images/eq_timeline-01.png){fig-align="center"}
-:::
-
-## Descriptive statistics
-
-![](images/pricehouse_time_byexposed_eq.png){fig-align="center"}
-
-## Empirical Strategy (2)
-
-:::: {.callout-warning title="In progress"}
-::: {style="font-size: 0.8em; text-align: center;"}
-$$
-\begin{aligned}
-\ln P_{it} = \alpha_0 &+ \sum_{j=1}^{J} \alpha_j Z_{ij} + \beta r_i + \gamma Exposed_i + \delta Post_{it} \\
-&+ \theta_t (Post_{it} \times Exposed_i) + \varepsilon_{it}
-\end{aligned}
-$$
-:::
-::::
-
-::: {style="font-size: 0.6em; line-height: 1.2;"}
--   $ln P_{it}$: Log Price
--   $Z_{ij}$: vector of property and location controls
--   $r_i$: prefecture and year fixed effects
--   $Exposed_i$: baseline seismic risk exposure
--   $Post_{it}$: Announce $i$ is published $x$ days after a "big earthquake". Right now $x = 30$.
--   $Post_{it} \times Exposed_i$: interaction capturing treatment effects
-:::
+## Empirical Strategy
 
 ## Results
 
-```{=html}
-<div style="display: flex; justify-content: center; align-items: center; height: 70vh;">
-  <style>
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    .loader {
-      width: 50px; height: 50px;
-      border: 5px solid #333;
-      border-top-color: white;
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-    }
-  </style>
-  <div class="loader"></div>
-</div>
-```
-
 ## In the near future
-
-Things I have to work on:
-
--   Redo the regression tables with a cleaner code
--   Select the right controls
--   Think about the FE
--   Generate more descriptive statistics
-
-Caveats:
-
--   No control for other types of risk
 
 ## References

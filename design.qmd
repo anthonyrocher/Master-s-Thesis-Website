@@ -101,15 +101,6 @@ The window from $-12$ to $12$ contains 25 relative-time categories; with $k=-1$ 
 
 **Choice of fixed-effect level.** Aggregating at the regional level absorbs less local variation than prefecture × year-month cells. Conversely, a finer geographic cross could leave few listings of both classes in some cells. The [robustness section](results.qmd#specification-variants-and-sensitivity) reports estimates under regional fixed effects and alternative clustering.
 
-## Static sensitivity design
-
-A second exercise replaces the dynamic coefficients with a post-earthquake indicator whose upper bound $w$ varies from 1 to 12:
-
-$$
-Y_{it} = \alpha_0 + \sum_{j=1}^{J} \alpha_j Z_{ij} + \beta r_i + \gamma\, \text{Exposed}_i + \delta\, \text{Post}^{w}_{it} + \theta_w \big(\text{Post}^{w}_{it} \times \text{Exposed}_i\big) + \varepsilon_{it},
-$${#eq-static}
-
-where $\text{Post}^{w}_{it} = \mathbb{1}\{0 \le \text{RelMonth}_{it} \le w\}$ covers $w + 1$ monthly categories, $r_i$ is the continuous hazard measure and $Z_{ij}$ the controls. @eq-static does not include the prefecture × year-month fixed effects of @eq-es: comparing the two exercises changes both the treatment of time and the specification of controls, so it is not a test isolating the width of the window.
 
 ## References {.unnumbered}
 
