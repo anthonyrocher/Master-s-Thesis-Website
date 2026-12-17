@@ -1,0 +1,734 @@
+---
+title: "Workflow"
+subtitle: "From raw data to results: a step-by-step guide to the replication code"
+toc: true
+toc-depth: 3
+toc-title: "On this page"
+number-sections: true
+number-depth: 2
+code-copy: hover
+css: workflow.css
+knitr:
+  opts_chunk:
+    python.reticulate: false   # Python chunks are displayed only: no need for reticulate
+---
+
+```{r}
+#| label: setup
+#| include: false
+# ---------------------------------------------------------------------------
+# Code displayed on this page is read directly from the replication scripts,
+# so that the page and the code base cannot drift apart.
+#
+# `code_dir` is the path to the `code/` folder of the replication package,
+# relative to this .qmd file. Adjust it if the package lives elsewhere.
+#
+# Scripts are divided into blocks by marker lines ("*>> name" in Stata,
+# "#>> name" in Python). block(file, name) returns the lines of one block
+# (or of several, if `name` is a vector); block(file) returns the whole
+# script. Marker lines are never displayed.
+# ---------------------------------------------------------------------------
+code_dir <- "/Users/anthony/Desktop/master_thesis/code"
+
+block <- function(file, name = NULL) {
+  path <- file.path(code_dir, file)
+  if (!file.exists(path)) stop("Script not found: ", path)
+  lines <- readLines(path, encoding = "UTF-8", warn = FALSE)
+  marker <- "^\\s*(\\*|#)>>\\s*(\\S+)\\s*$"
+  is_marker <- grepl(marker, lines)
+  labels <- ifelse(is_marker, sub(marker, "\\2", lines), NA_character_)
+
+  trim <- function(x) {
+    while (length(x) && !nzchar(trimws(x[1]))) x <- x[-1]
+    while (length(x) && !nzchar(trimws(x[length(x)]))) x <- x[-length(x)]
+    x
+  }
+  if (is.null(name)) return(trim(lines[!is_marker]))
+
+  out <- character(0)
+  for (nm in name) {
+    start <- which(labels == nm)
+    if (length(start) != 1) stop(sprintf("Block '%s' not found (or duplicated) in %s", nm, file))
+    nxt <- which(is_marker & seq_along(lines) > start)
+    end <- if (length(nxt)) nxt[1] - 1 else length(lines)
+    chunk <- if (end > start) trim(lines[(start + 1):end]) else character(0)
+    out <- c(out, if (length(out)) "" else NULL, chunk)
+  }
+  out
+}
+```
+
+This page documents the full data pipeline of the thesis, from the raw files to the tables and figures. It is written as a companion to the replication package: each step is motivated in the text, and the corresponding code is displayed below it, exactly as it appears in the scripts.
+
+::: {.callout-note}
+## Data availability
+Two of the data sources are not publicly available and must be requested from their owners: the LIFULL HOME'S dataset (distributed through the National Institute of Informatics) and the panel dataset of Keio University. All other sources (J-SHIS, e-Stat, JMA) are public.
+:::
+
+::: {.callout-tip collapse="true"}
+## How to read this page
+* Each code block is labelled with the script it comes from, e.g. `cleaning/06_estat_clean.do`. Paths in the scripts are written relative to the project root, which is defined once in `master.do` (see @sec-run).
+* Explanations of the general logic are given in the text between blocks; implementation details are documented as comments inside the code.
+* Scripts are numbered in execution order. Numbers 01–08 build the data, 20–34 produce the results, and 91–95 are legacy scripts that are not used in the thesis.
+:::
+
+# Overview {#sec-overview}
+
+## The replication package
+
+The code is organised as follows. Raw data are never modified: every script reads from `data/raw/` or from the output of a previous script, and writes to `data/intermediate/` or `data/clean/`. Tables and figures are written to `output/`.
+
+```
+master_thesis/
+├── code/
+│   ├── master.do      Stata orchestrator (project root, all Stata steps)
+│   ├── master.py      Python orchestrator (Python steps)
+│   ├── paths.py       project paths, Python side
+│   ├── cleaning/      01–04 LIFULL HOME'S (Python) | 05–08 e-Stat, merge, variables (Stata)
+│   └── analysis/      00 set-up | 20 samples | 21–23 descriptives | 30–34 estimations
+├── data/
+│   ├── raw/           liffull_homes/  jma/  e-stat/  maps/
+│   ├── intermediate/  files produced by the code
+│   └── clean/         estat.dta, data_merged.dta, analysis_sample.dta, ...
+└── output/            figures/  tables/
+```
+
+The pipeline combines two languages. Python, through the [DuckDB](https://duckdb.org/) engine, handles the LIFULL HOME'S listings, which amount to about 70 GB of raw text files and are too large to be processed comfortably in Stata. Stata handles every subsequent step, from the merge with municipal statistics to the estimations.
+
+| Software | Version | Packages |
+|:---------|:--------|:---------|
+| Stata    | 18 (for `import parquet`) | `reghdfe`, `ftools`, `estout` (`esttab`, `estpost`), `labmask`, `tabout` |
+| Python   | ≥ 3.9 | `duckdb` (with the `spatial` extension), `pandas`, `openpyxl`, `geopandas`, `matplotlib` |
+
+: Software requirements {.striped .hover}
+
+## Running the code {#sec-run}
+
+The whole pipeline is driven from a single place: the global `root` in `code/master.do`. The same folder is passed as the only argument of the Python scripts.
+
+1. Place the raw data in `data/raw/`.
+2. Build the LIFULL HOME'S files: `python code/master.py /path/to/master_thesis --stage cleaning`.
+3. Open Stata, set `global root` in `code/master.do`, and run `do code/master.do`.
+4. Draw the maps: `python code/master.py /path/to/master_thesis --stage analysis`.
+
+::: {.panel-tabset}
+
+### Stata (`master.do`)
+
+```{stata, eval=FALSE, filename="master.do", class.source="fold-chunk", code=block("master.do")}
+```
+
+### Python (`master.py`)
+
+```{python}
+#| eval: false
+#| filename: "master.py"
+#| class-source: fold-chunk
+#| code: !expr block("master.py")
+```
+
+### Paths (`paths.py`)
+
+```{python}
+#| eval: false
+#| filename: "paths.py"
+#| class-source: fold-chunk
+#| code: !expr block("paths.py")
+```
+
+:::
+
+Each script has a status. **Core** scripts produce the results of the thesis. **Extended** scripts prepare the 2018–2024 data, which are not used yet. **Dormant** scripts are kept for traceability but are not part of the pipeline (see @sec-legacy). The switches `RUN_EXTENDED` and `RUN_DORMANT` in `master.do` (options `--extended-years` and `--dormant` of `master.py`) control whether the last two groups are run.
+
+## Data flow
+
+```{mermaid}
+%%| fig-width: 7
+flowchart LR
+  L["LIFULL HOME'S<br/>monthly TSV"] -->|01| G[rents1_geo.parquet]
+  J["J-SHIS<br/>hazard maps"] -->|01| G
+  E["e-Stat<br/>CSV files"] -->|05, 06| S[estat.dta]
+  G -->|07| M[data_merged.dta]
+  S -->|07| M
+  V["Elevation"] -->|07| M
+  M -->|08| A[analysis_sample.dta]
+  T["Tsunami risk"] -->|08| A
+  A -->|20| B["Estimation samples"]
+  A -->|21–23| D["Descriptive statistics"]
+  B -->|30–34| R["Estimations"]
+```
+
+## From scripts to the thesis
+
+| Thesis item | Script |
+|:------------|:-------|
+| Figures 2–3 (price and time-on-market trends) | `22_desc_price_tom_trends.do` |
+| Figure 4 (density of exposure); Tables 5 and 6 | `21_desc_sample_tables.do` |
+| Figures 10–11 (maps) | `23_desc_maps.py` |
+| Tables 2, 3, 8, 9; Figures 5–6 (baseline event study) | `30_event_study_main.do` |
+| Tables 4, 10, 11 (robustness) | `31_event_study_robustness.do` |
+| Figures 7–8 (sensitivity to the post-earthquake window) | `32_did_window_sensitivity.do` |
+| Fixed effects × window tables | `33_did_fixed_effects_sensitivity.do` |
+| North/South figures | `34_did_heterogeneity_north_south.do` |
+
+: Correspondence between scripts and the tables and figures of the thesis {.striped .hover}
+
+# Data sources {#sec-data}
+
+## LIFULL HOME'S listings
+
+LIFULL HOME'S is one of the largest real estate listing platforms in Japan. The data come in two deliveries, which differ in format and do not match perfectly:
+
+* the **monthly** delivery ("rents1"), a set of monthly TSV files covering 2015–2017. Despite its name, it contains both rental and sale listings. **This is the only delivery used in the thesis.**
+* the **period** delivery, covering October 2018 to November 2024, split into a rental file (`bukken_rent_v1.0.1`, "rents2") and a sale file (`bukken_sale_v1.0.1`, "sales"). These files are processed by extended scripts (@sec-legacy) but not used yet.
+
+Each listing records the property's location (prefecture, municipality, coordinates), its characteristics, the asking price, and the publication start and end dates. The property type is coded as follows.
+
+<details>
+<summary>LIFULL HOME'S property type codebook</summary>
+
+```{.stata}
+/*
+1101 Land for sale                       1409 Apartment building
+1102 Transfer of leasehold rights        1410 Warehouse
+1103 Transfer of underlying land rights  1411 Apartment building
+1201 Newly built detached house          1412 Dormitory
+1202 Used detached house                 1413 Inn
+1203 Newly built terraced house          1414 Hotel
+1204 Used terraced house                 1415 Vacation home
+1301 Newly built apartment               1416 Resort condominium
+1302 Used apartment                      1420 Company housing
+1303 Newly built public housing          1499 Other
+1304 Used public housing                 1502 Shop
+1305 Newly built public housing          1505 Office
+1306 Used public housing                 1506 Shop/office
+1307 Newly built townhouse               1507 Building
+1308 Used townhouse                      1509 Condominium
+1309 Resort apartment                    1599 Other
+1401 Shop                                3101 Condominium (for rent)
+1403 Shop with residence                 3102 Apartment (for rent)
+1404 Residence with shop                 3103 Detached house (for rent)
+1405 Office                              3104 Terraced house (for rent)
+1406 Shop/office                         3105 Townhouse (for rent)
+1407 Building                            3106 Room rental
+1408 Factory                             3110 Dormitory/boarding house
+3201 Shop (entire building)              3210 Dormitory
+3202 Shop (part of a building)           3211 Vacation home
+3203 Office                              3212 Land
+3204 Shop/office                         3213 Building
+3205 Factory                             3214 Shop with residence (detached house)
+3206 Warehouse                           3215 Residence with commercial space (part of a building)
+3207 Detached house                      3231 Store
+3208 Condominium                         3282 Parking lot
+3209 Inn                                 3299 Other
+*/
+```
+
+</details>
+
+## J-SHIS seismic hazard maps
+
+The exposure of each property to seismic risk is measured with the probabilistic seismic hazard maps of the Japan Seismic Hazard Information Station ([J-SHIS](https://www.j-shis.bosai.go.jp/map/?lang=en)), published by the National Research Institute for Earth Science and Disaster Resilience (NIED). The maps divide Japan into a grid of 250-metre meshes and give, for each mesh, the probability that ground shaking exceeds a given intensity of the Japan Meteorological Agency (JMA) scale within the next 30 or 50 years.
+
+[![Seismic hazard map, 2020 edition (source: J-SHIS)](images/shm_2020_style.png){fig-alt="J-SHIS seismic hazard map of Japan, 2020 edition"}](https://www.j-shis.bosai.go.jp/map/?lang=en)
+
+The shapefiles contain the 23 variables listed below. The analysis uses the 30-year probabilities of exceeding intensities 6-Lower and 6-Upper (columns 04 and 05); the main exposure measure is based on 6-Upper (@sec-treatment).
+
+::: {.scroll-table}
+
+| Column | Header | Format | Description |
+|:------:|:-------|:-------|:------------|
+| 01 | `CODE` | `%10-11c` | 250 m mesh code |
+| 02 | `T30_I45_PS` | `%9.6e` | Probability of exceeding JMA intensity 5-Lower within 30 years |
+| 03 | `T30_I50_PS` | `%9.6e` | Probability of exceeding JMA intensity 5-Upper within 30 years |
+| 04 | `T30_I55_PS` | `%9.6e` | Probability of exceeding JMA intensity 6-Lower within 30 years |
+| 05 | `T30_I60_PS` | `%9.6e` | Probability of exceeding JMA intensity 6-Upper within 30 years |
+| 06 | `T30_P03_SI` | `%3.1f` | JMA intensity with a 3% probability of exceedance within 30 years |
+| 07 | `T30_P03_BV` | `%9.6e` | Peak velocity on engineering bedrock (cm/s) with a 3% probability of exceedance within 30 years |
+| 08 | `T30_P03_SV` | `%9.6e` | Peak ground velocity (cm/s) with a 3% probability of exceedance within 30 years |
+| 09 | `T30_P06_SI` | `%3.1f` | JMA intensity with a 6% probability of exceedance within 30 years |
+| 10 | `T30_P06_BV` | `%9.6e` | Peak velocity on engineering bedrock (cm/s) with a 6% probability of exceedance within 30 years |
+| 11 | `T30_P06_SV` | `%9.6e` | Peak ground velocity (cm/s) with a 6% probability of exceedance within 30 years |
+| 12 | `T50_P02_SI` | `%3.1f` | JMA intensity with a 2% probability of exceedance within 50 years |
+| 13 | `T50_P02_BV` | `%9.6e` | Peak velocity on engineering bedrock (cm/s) with a 2% probability of exceedance within 50 years |
+| 14 | `T50_P02_SV` | `%9.6e` | Peak ground velocity (cm/s) with a 2% probability of exceedance within 50 years |
+| 15 | `T50_P05_SI` | `%3.1f` | JMA intensity with a 5% probability of exceedance within 50 years |
+| 16 | `T50_P05_BV` | `%9.6e` | Peak velocity on engineering bedrock (cm/s) with a 5% probability of exceedance within 50 years |
+| 17 | `T50_P05_SV` | `%9.6e` | Peak ground velocity (cm/s) with a 5% probability of exceedance within 50 years |
+| 18 | `T50_P10_SI` | `%3.1f` | JMA intensity with a 10% probability of exceedance within 50 years |
+| 19 | `T50_P10_BV` | `%9.6e` | Peak velocity on engineering bedrock (cm/s) with a 10% probability of exceedance within 50 years |
+| 20 | `T50_P10_SV` | `%9.6e` | Peak ground velocity (cm/s) with a 10% probability of exceedance within 50 years |
+| 21 | `T50_P39_SI` | `%3.1f` | JMA intensity with a 39% probability of exceedance within 50 years |
+| 22 | `T50_P39_BV` | `%9.6e` | Peak velocity on engineering bedrock (cm/s) with a 39% probability of exceedance within 50 years |
+| 23 | `T50_P39_SV` | `%9.6e` | Peak ground velocity (cm/s) with a 39% probability of exceedance within 50 years |
+
+: Variables of the J-SHIS shapefiles {.striped .sm}
+
+:::
+
+![Probability of exceeding JMA intensity 6-Upper within 30 years, 2016 edition](images/shm_2016_final.png){width="789"}
+
+## Municipal statistics (e-Stat)
+
+Local amenities and economic conditions are captured with municipal statistics from [e-Stat](https://www.e-stat.go.jp/en), the portal of official Japanese statistics. The extracts cover population and households, municipal finances, labour, education, dwellings, medical services and cultural facilities, at the municipality-by-year level.
+
+## Elevation and tsunami risk
+
+Two mesh-level variables complete the dataset: the elevation of each J-SHIS mesh, and an indicator of tsunami risk.
+
+::: {.callout-warning}
+## Inputs without a creation script
+The files `data/raw/maps/elevation/combined_elevation_data.dta` and `data/raw/maps/tsunami/tsunami_risk.dta` are not produced by any script of the package and must be supplied with the raw data. Scripts 07 and 08 stop with an explicit error message if they are missing.
+:::
+
+## JMA earthquake catalogue
+
+The Japan Meteorological Agency publishes a catalogue of every recorded earthquake. It was used in an earlier version of the project to link listings to all strong earthquakes between 2015 and 2024. The thesis focuses on the 2016 Kumamoto earthquake alone, whose date and epicentre are set directly in the code, so the catalogue is no longer used (see @sec-legacy).
+
+# Cleaning the listings {#sec-liffull}
+
+Script `01_liffull_rents1.py` turns the raw monthly files into a single, light dataset in which every listing is matched with the seismic hazard of its location. It relies on helper functions defined in `liffull_common.py`, which are shared with the scripts processing the 2018–2024 deliveries.
+
+```{python}
+#| eval: false
+#| filename: "cleaning/01_liffull_rents1.py"
+#| code: !expr block("cleaning/01_liffull_rents1.py", "setup")
+```
+
+## Combining the monthly files
+
+The monthly delivery consists of one TSV file per month, about 70 GB in total. The raw files carry Japanese column headers, so English variable names are read from the codebook supplied with the data. DuckDB then reads all the files at once and writes them to a single compressed parquet file, without ever loading the data into memory.
+
+```{python}
+#| eval: false
+#| filename: "cleaning/01_liffull_rents1.py"
+#| code: !expr block("cleaning/01_liffull_rents1.py", "combine")
+```
+
+## Selecting variables and observations
+
+Most of the original columns are not needed. I keep the variables describing the location, the characteristics and the price of each property, and give them explicit English names and types. The list is identical for all LIFULL HOME'S deliveries; only the identifier and the two date columns are named differently, and are passed as arguments.
+
+```{python}
+#| eval: false
+#| filename: "cleaning/liffull_common.py"
+#| class-source: fold-chunk
+#| code: !expr block("cleaning/liffull_common.py", "columns")
+```
+
+At the same time, I discard listings without a price or a surface, and keep only the property types relevant to the residential market: land, houses and apartments (see the codebook in @sec-data). This first restriction considerably reduces the size of the data.
+
+```{python}
+#| eval: false
+#| filename: "cleaning/liffull_common.py"
+#| code: !expr block("cleaning/liffull_common.py", c("filter", "rename-filter"))
+```
+
+In `01_liffull_rents1.py`, the function is applied to the combined parquet file:
+
+```{python}
+#| eval: false
+#| filename: "cleaning/01_liffull_rents1.py"
+#| code: !expr block("cleaning/01_liffull_rents1.py", "rename-filter")
+```
+
+## Matching listings with the hazard maps
+
+Each listing is then matched with the J-SHIS mesh in which it is located, through a point-in-polygon spatial join. Two points deserve attention.
+
+Choice of the map
+: Hazard maps are updated almost every year, and each listing is matched with the map of its listing year. No map was published for 2015, 2023 and 2024. I use the 2014 map for 2015 and the 2022 map for 2023 and 2024. This is an approximation, but a mild one: the maps are derived from long-run models of earthquake occurrence and change little from one edition to the next.
+
+Coordinate reference systems
+: The listings are geocoded in WGS84 (EPSG:4326), whereas the hazard maps use the Japanese Geodetic Datum 2000 (JGD2000, EPSG:4612). The two systems differ by only a few metres, but points are reprojected before the join for consistency.
+
+```{python}
+#| eval: false
+#| filename: "cleaning/liffull_common.py"
+#| code: !expr block("cleaning/liffull_common.py", "map-years")
+```
+
+To keep memory use under control, the join is performed one listing year at a time, and the yearly results are stacked at the end.
+
+```{python}
+#| eval: false
+#| filename: "cleaning/liffull_common.py"
+#| class-source: fold-chunk
+#| code: !expr block("cleaning/liffull_common.py", "spatial-merge")
+```
+
+```{python}
+#| eval: false
+#| filename: "cleaning/01_liffull_rents1.py"
+#| code: !expr block("cleaning/01_liffull_rents1.py", "spatial-merge")
+```
+
+The output, `rents1_geo.parquet`, contains one row per listing with its characteristics, its mesh code and the four 30-year exceedance probabilities. It is the main input of the Stata part of the pipeline.
+
+# Municipal control variables {#sec-estat}
+
+## Importing the e-Stat files
+
+Each e-Stat extract is a CSV file with one row per municipality and year. Script `05_estat_combine.do` imports the files one after the other and merges them on the year and the municipality code (`areacode`).
+
+```{stata, eval=FALSE, filename="cleaning/05_estat_combine.do", class.source="fold-chunk", code=block("cleaning/05_estat_combine.do", "merge")}
+```
+
+e-Stat variable names are long codes. They are replaced by short, readable names.
+
+```{stata, eval=FALSE, filename="cleaning/05_estat_combine.do", class.source="fold-chunk", code=block("cleaning/05_estat_combine.do", c("rename", "save"))}
+```
+
+## Imputing missing values
+
+Many values are missing, because the underlying sources are not collected every year. Variables from the population census, for instance, are only observed every five years (2015 and 2020). Script `06_estat_clean.do` fills the gaps with one of four methods, depending on how often each variable is observed.
+
+Constant-growth interpolation
+: For census variables, observed in 2015 and 2020 only, I compute the average annual growth factor between the two census years and apply it to the 2015 value to obtain every year from 2015 to 2023. Imputed variables carry the suffix `_linear`.
+
+```{stata, eval=FALSE, filename="cleaning/06_estat_clean.do", code=block("cleaning/06_estat_clean.do", "interpolation")}
+```
+
+Linear trend
+: For migration flows, which are observed in more than two years, I regress the variable on the year separately for each municipality and replace missing values by the rounded fitted values (suffix `_reg`).
+
+```{stata, eval=FALSE, filename="cleaning/06_estat_clean.do", code=block("cleaning/06_estat_clean.do", "regression")}
+```
+
+Nearest value
+: For stock variables such as the number of libraries or hospitals, a missing value takes the value of the previous year (or, for the first year, of the following one). If a municipality had two libraries in 2015 and the 2016 value is missing, I assume that it still had two libraries in 2016 (suffix `_near`).
+
+```{stata, eval=FALSE, filename="cleaning/06_estat_clean.do", code=block("cleaning/06_estat_clean.do", "nearest")}
+```
+
+Municipal mean
+: For the financial power index, missing values are replaced by the mean over the available years (suffix `_mean`).
+
+```{stata, eval=FALSE, filename="cleaning/06_estat_clean.do", code=block("cleaning/06_estat_clean.do", "mean")}
+```
+
+## Building the control variables
+
+Finally, I construct ratios that are better suited to the analysis: population density, migration rates, the composition of the population, labour market indicators, and the number of facilities per capita. Population density is measured within the densely inhabited districts (DID) of each municipality; municipalities without any DID are flagged as rural. Only the variables used in the estimations are kept: the rural indicator, log density and the net migration rate.
+
+```{stata, eval=FALSE, filename="cleaning/06_estat_clean.do", class.source="fold-chunk", code=block("cleaning/06_estat_clean.do", c("ratios", "save"))}
+```
+
+# Merging the sources {#sec-merge}
+
+All sources can now be merged in Stata (script `07_merge_sources.do`). The municipality code `areacode` is built by concatenating the prefecture and municipality codes of each listing. Listings are then matched with the e-Stat data by municipality and year (unmatched listings are dropped) and with the elevation data by mesh code (unmatched listings are kept).
+
+```{stata, eval=FALSE, filename="cleaning/07_merge_sources.do", code=block("cleaning/07_merge_sources.do", c("load", "merge", "save"))}
+```
+
+::: {.callout-note collapse="true"}
+## Disabled block: matching listings with the JMA earthquake catalogue
+An earlier version of the project matched every listing with the strong earthquakes recorded by the JMA. The block is kept, commented out, for traceability.
+
+```{stata, eval=FALSE, filename="cleaning/07_merge_sources.do", code=block("cleaning/07_merge_sources.do", "jma")}
+```
+:::
+
+# Constructing the variables {#sec-variables}
+
+Script `08_build_variables.do` creates every variable used in the analysis. The first part applies to all listings; the second restricts the data to houses for sale, the market studied in the thesis.
+
+## Property characteristics
+
+The tsunami risk of each mesh is merged first. Property types are then grouped into five categories.
+
+```{stata, eval=FALSE, filename="cleaning/08_build_variables.do", code=block("cleaning/08_build_variables.do", c("tsunami", "property-types"))}
+```
+
+Dates are converted to Stata formats. The time on market (TOM) of a listing is the number of days between its publication start and end dates.
+
+```{stata, eval=FALSE, filename="cleaning/08_build_variables.do", code=block("cleaning/08_build_variables.do", "dates")}
+```
+
+Prefectures are grouped into the eight traditional regions of Japan.
+
+```{stata, eval=FALSE, filename="cleaning/08_build_variables.do", class.source="fold-chunk", code=block("cleaning/08_build_variables.do", "regions")}
+```
+
+The characteristics of the buildings are grouped into categories. Building age groups follow the main revisions of Japanese building and planning regulations, in particular the 1981 seismic code and the reforms that followed the 1995 Kobe earthquake.
+
+```{stata, eval=FALSE, filename="cleaning/08_build_variables.do", class.source="fold-chunk", code=block("cleaning/08_build_variables.do", c("characteristics", "controls"))}
+```
+
+## Treatment variables {#sec-treatment}
+
+The identification strategy compares properties with high and low exposure to seismic risk, before and after the Kumamoto earthquake of 16 April 2016.
+
+Post-earthquake period
+: `post_kumamoto` equals one for listings published after 16 April 2016. To study how the effect evolves over time, I also define post-earthquake windows of $N = 1, \dots, 12$ months: `post_kumamoto_Nmo` equals one only for listings published within $N$ months of the earthquake.
+
+```{stata, eval=FALSE, filename="cleaning/08_build_variables.do", code=block("cleaning/08_build_variables.do", "treatment-post")}
+```
+
+Exposure to seismic risk
+: Let $p_i$ be the 30-year probability that the mesh of property $i$ experiences an intensity of at least 6-Upper. A property is *exposed* if $p_i \geq 26\%$ and *unexposed* if $p_i \leq 6\%$. Properties in between form a buffer zone and are discarded, so that the two groups are clearly separated:
+$$
+\text{Exposed}_i =
+\begin{cases}
+1 & \text{if } p_i \geq 0.26,\\
+0 & \text{if } p_i \leq 0.06,\\
+\text{missing} & \text{otherwise.}
+\end{cases}
+$$
+The same definition is applied to intensity 6-Lower (`exposed55`). The variables `exposure55` and `exposure60` keep the discarded observations as a third category, to study selection into the buffer zone.
+
+```{stata, eval=FALSE, filename="cleaning/08_build_variables.do", code=block("cleaning/08_build_variables.do", "treatment-exposure")}
+```
+
+The distance between each property and the epicentre of the Kumamoto earthquake is computed with the Haversine formula.
+
+```{stata, eval=FALSE, filename="cleaning/08_build_variables.do", code=block("cleaning/08_build_variables.do", "distance")}
+```
+
+Variables are labelled, and the dataset of all listings is saved.
+
+```{stata, eval=FALSE, filename="cleaning/08_build_variables.do", class.source="fold-chunk", code=block("cleaning/08_build_variables.do", c("labels", "save-all"))}
+```
+
+## The analysis sample: houses for sale
+
+The analysis focuses on houses for sale. For this sample, I add prefecture labels, a North/South indicator, grouped building heights and floor plans, and an alternative exposure definition with a narrower buffer zone.
+
+```{stata, eval=FALSE, filename="cleaning/08_build_variables.do", class.source="fold-chunk", code=block("cleaning/08_build_variables.do", "houses")}
+```
+
+A property can be listed several times, for instance when the seller withdraws the listing and publishes it again. I call each listing a *spell*. Besides the time on market of each spell, I compute the total time on market of the property, from the start of its first spell to the end of its last one.
+
+```{stata, eval=FALSE, filename="cleaning/08_build_variables.do", code=block("cleaning/08_build_variables.do", c("tom", "save"))}
+```
+
+# Estimation samples {#sec-samples}
+
+All analysis scripts start by loading a shared set-up file, `00_analysis_setup.do`, which checks the installation and defines the control variables and the estimation programs (@sec-programs). Script `20_estimation_samples.do` then defines event time and the estimation samples.
+
+## Event time
+
+Event time $k$ is the number of months between the listing date and the earthquake. Months run from the 16th to the 15th, so that $k = 0$ begins on the day of the mainshock. Listings more than twelve months away from the earthquake are pooled into the end-point bins $k = -12$ and $k = 12$.
+
+```{stata, eval=FALSE, filename="analysis/20_estimation_samples.do", code=block("analysis/20_estimation_samples.do", c("load", "event-time"))}
+```
+
+## Samples
+
+Three samples are saved. All of them exclude Kyushu and Okinawa (prefecture codes 40 to 47).
+
+| Sample | Definition | Used in |
+|:-------|:-----------|:--------|
+| `estimation_base_allprefs` | All prefectures outside Kyushu and Okinawa (39 prefectures) | Tables 10–11 |
+| `estimation_base_main` | Prefectures with variation in exposure only (19 prefectures) | Main results |
+| `estimation_sample_main` | Observations used in the baseline log-price regression (N = 485,436) | Descriptive statistics |
+
+: Estimation samples {.striped .hover}
+
+Prefectures in which all properties share the same exposure status do not contribute to identification once prefecture × year-month fixed effects are included, and are dropped from the main sample.
+
+```{stata, eval=FALSE, filename="analysis/20_estimation_samples.do", code=block("analysis/20_estimation_samples.do", c("sample-allprefs", "sample-main", "sample-est"))}
+```
+
+# Descriptive statistics {#sec-descriptives}
+
+## Summary tables
+
+Script `21_desc_sample_tables.do` describes the sample of houses for sale: summary statistics, the distribution of the exposure measure, the characteristics of properties by exposure group, the number of observations in each post-earthquake window, and the distribution of the estimation sample across regions and prefectures.
+
+```{stata, eval=FALSE, filename="analysis/21_desc_sample_tables.do", code=block("analysis/21_desc_sample_tables.do", c("full-sample", "exposure-density"))}
+```
+
+```{stata, eval=FALSE, filename="analysis/21_desc_sample_tables.do", class.source="fold-chunk", code=block("analysis/21_desc_sample_tables.do", c("by-exposure", "windows", "by-prefecture"))}
+```
+
+## Price and time-on-market trends
+
+Script `22_desc_price_tom_trends.do` plots the monthly average of log prices and of time on market for exposed, unexposed and discarded properties between January 2015 and July 2017 (Figures 2 and 3). These graphs provide a first visual check of the parallel trends assumption.
+
+```{stata, eval=FALSE, filename="analysis/22_desc_price_tom_trends.do", class.source="fold-chunk", code=block("analysis/22_desc_price_tom_trends.do", "trends")}
+```
+
+## Maps
+
+Script `23_desc_maps.py` draws two maps by prefecture: the number of observations, and the share of exposed properties (Figures 10 and 11). Okinawa is shown in an inset.
+
+```{python}
+#| eval: false
+#| filename: "analysis/23_desc_maps.py"
+#| class-source: fold-chunk
+#| code: !expr block("analysis/23_desc_maps.py", c("setup", "draw-map", "map-obs", "map-exposed"))
+```
+
+# Empirical analysis {#sec-analysis}
+
+## Shared set-up and estimation programs {#sec-programs}
+
+The estimations are repeated for several outcomes, samples and specifications. To avoid duplicating code, `00_analysis_setup.do` defines the lists of control variables and three programs that each run one family of regressions and export the corresponding tables and figures.
+
+```{stata, eval=FALSE, filename="analysis/00_analysis_setup.do", code=block("analysis/00_analysis_setup.do", c("guard", "controls"))}
+```
+
+`es_run`
+: estimates one event-study specification, runs joint tests of the pre-trend and post-treatment coefficients, and exports a figure, two LaTeX tables and a file of coefficients.
+
+`es_selected_table`
+: builds a compact LaTeX table reporting selected horizons only, from the coefficient files written by `es_run`.
+
+`did_window`
+: estimates the difference-in-differences model for post-earthquake windows of 1 to 12 months, and exports a figure and LaTeX tables.
+
+::: {.panel-tabset}
+
+### `es_run`
+
+```{stata, eval=FALSE, filename="analysis/00_analysis_setup.do", class.source="fold-chunk", code=block("analysis/00_analysis_setup.do", "es-run")}
+```
+
+### `es_selected_table`
+
+```{stata, eval=FALSE, filename="analysis/00_analysis_setup.do", class.source="fold-chunk", code=block("analysis/00_analysis_setup.do", "es-selected-table")}
+```
+
+### `did_window`
+
+```{stata, eval=FALSE, filename="analysis/00_analysis_setup.do", class.source="fold-chunk", code=block("analysis/00_analysis_setup.do", "did-window")}
+```
+
+:::
+
+## Baseline event study
+
+The baseline specification is an event study that compares exposed and unexposed properties month by month around the earthquake. For a listing $i$ in prefecture $p$, published in year-month $t$ at event time $k_i$:
+$$
+y_{i} = \delta\,\text{Exposed}_i + \sum_{\substack{k=-12 \\ k \neq -1}}^{12} \beta_k \,\text{Exposed}_i \times \mathbb{1}[k_i = k] + X_i'\gamma + \alpha_{p \times t} + \varepsilon_{i},
+$$
+where $X_i$ is the vector of control variables and $\alpha_{p \times t}$ are prefecture × year-month fixed effects. The month preceding the earthquake ($k=-1$) is the reference period. Standard errors are clustered at the prefecture level. The model is estimated for three outcomes: the log price, the total time on market, and the time on market of each spell.
+
+```{stata, eval=FALSE, filename="analysis/30_event_study_main.do", code=block("analysis/30_event_study_main.do", c("estimate", "selected"))}
+```
+
+## Robustness checks
+
+Script `31_event_study_robustness.do` re-estimates the event study under three alternative choices:
+
+A. the level of the spatial fixed effects interacted with year-month: prefecture, region, or municipality (Table 4);
+B. a sample that also includes prefectures without variation in exposure (Table 10);
+C. standard errors clustered at the municipality level instead of the prefecture level (Table 11).
+
+```{stata, eval=FALSE, filename="analysis/31_event_study_robustness.do", code=block("analysis/31_event_study_robustness.do", c("setup", "fe-level"))}
+```
+
+```{stata, eval=FALSE, filename="analysis/31_event_study_robustness.do", class.source="fold-chunk", code=block("analysis/31_event_study_robustness.do", "fe-table")}
+```
+
+```{stata, eval=FALSE, filename="analysis/31_event_study_robustness.do", code=block("analysis/31_event_study_robustness.do", c("allprefs", "cityclust"))}
+```
+
+::: {.callout-warning collapse="true"}
+## Clustering by municipality
+`city_district` is the municipality code *within* a prefecture, so the same code can appear in several prefectures and the clusters of Table 11 do not correspond exactly to municipalities. `areacode` is the unique municipality identifier. The code is kept as in the thesis.
+:::
+
+## Sensitivity to the post-earthquake window
+
+The event study traces the dynamics of the effect. To summarise it, script `32_did_window_sensitivity.do` estimates a difference-in-differences model in which the post-earthquake period is restricted to the first $N$ months, for $N = 1, \dots, 12$:
+$$
+y_{i} = \delta\,\text{Exposed}_i + \lambda\,\text{Post}^{N}_i + \beta_N\,\text{Exposed}_i \times \text{Post}^{N}_i + X_i'\gamma + \alpha_{p \times t} + \varepsilon_{i}.
+$$
+Plotting $\hat\beta_N$ against $N$ shows how quickly the effect builds up or fades out (Figures 7 and 8).
+
+```{stata, eval=FALSE, filename="analysis/32_did_window_sensitivity.do", code=block("analysis/32_did_window_sensitivity.do", c("setup", "full-data", "clustered"))}
+```
+
+::: {.callout-important}
+## To be reconciled with the thesis
+Equation (8) of the thesis describes a specification with the continuous risk measure and without fixed effects, which differs from the code above. The code is kept as is until the discrepancy is settled.
+:::
+
+## Sensitivity to the fixed effects
+
+Script `33_did_fixed_effects_sensitivity.do` crosses the window length with four combinations of fixed effects (region or prefecture, interacted with year or year-month), and reports all coefficients in a single table per outcome.
+
+```{stata, eval=FALSE, filename="analysis/33_did_fixed_effects_sensitivity.do", class.source="fold-chunk", code=block("analysis/33_did_fixed_effects_sensitivity.do", c("setup", "program", "run"))}
+```
+
+## Heterogeneity: North and South
+
+Finally, script `34_did_heterogeneity_north_south.do` estimates the window regressions separately for the northern and southern halves of the country (prefecture codes up to 23 and above 23), to examine whether the response depends on the distance to the earthquake.
+
+```{stata, eval=FALSE, filename="analysis/34_did_heterogeneity_north_south.do", class.source="fold-chunk", code=block("analysis/34_did_heterogeneity_north_south.do", c("setup", "loop"))}
+```
+
+# Extensions and legacy code {#sec-legacy}
+
+The scripts below are not used in the thesis. They are documented for completeness and to prepare future work.
+
+::: {.callout-note collapse="true"}
+## 2018–2024 listings (extended scripts 02–04)
+
+The period delivery is processed with the same helper functions as the monthly one. Two differences matter: the source column names (handled by the arguments of `rename_and_filter`), and the coordinates, which are stored in milliseconds of arc and divided by 3,600,000 to obtain decimal degrees. Script 04 stacks the three LIFULL HOME'S datasets by column name and removes exact duplicates.
+
+```{python}
+#| eval: false
+#| filename: "cleaning/02_liffull_rents2.py"
+#| code: !expr block("cleaning/02_liffull_rents2.py")
+```
+
+```{python}
+#| eval: false
+#| filename: "cleaning/03_liffull_sales.py"
+#| code: !expr block("cleaning/03_liffull_sales.py")
+```
+
+```{python}
+#| eval: false
+#| filename: "cleaning/04_liffull_append.py"
+#| code: !expr block("cleaning/04_liffull_append.py")
+```
+:::
+
+::: {.callout-note collapse="true"}
+## JMA earthquake catalogue (dormant scripts 91–92)
+
+The JMA catalogue is distributed as fixed-width text files, one per year. Script 91 parses each record following the [JMA format documentation](https://www.data.jma.go.jp/eqev/data/bulletin/data/shindo/format_e.txt). Script 92 keeps earthquakes of magnitude 5.0 or more with a maximum intensity of at least 5-Lower, and retains the strongest earthquake of each day. The two scripts come from different versions of the parser and must be reconciled before the chain can be run again.
+
+```{python}
+#| eval: false
+#| filename: "cleaning/91_jma_combine.py"
+#| class-source: fold-chunk
+#| code: !expr block("cleaning/91_jma_combine.py")
+```
+
+```{stata, eval=FALSE, filename="cleaning/92_jma_clean.do", class.source="fold-chunk", code=block("cleaning/92_jma_clean.do")}
+```
+:::
+
+::: {.callout-note collapse="true"}
+## Other dormant scripts
+
+| Script | Purpose | Status |
+|:-------|:--------|:-------|
+| `cleaning/93_compute_distances.py` | Distance between each listing and the matched JMA epicentre | Requires the disabled JMA merge |
+| `cleaning/94_create_sample.py` | Converts a development sample to Stata format | Input no longer produced |
+| `analysis/91_dormant_earthquake_timeline.do` | Timeline of the retained JMA earthquakes, by intensity | Requires the JMA scripts |
+| `analysis/92_dormant_property_type_tables.do` | Distribution by property type and exposure | Uses a variable no longer built |
+| `analysis/93_dormant_price_trends_by_type.do` | Price trends by property type and exposure | Uses variables no longer built |
+| `analysis/94_dormant_price_trends_extended_years.do` | Price trends, 2015–2024 | Requires the extended data |
+| `analysis/95_dormant_legacy_simple_regressions.do` | Early OLS and DiD regressions (superseded) | Written for an earlier dataset |
+
+: Other dormant scripts {.striped}
+:::
+
+# Open points {#sec-open}
+
+* The elevation and tsunami risk files have no creation script (@sec-data).
+* The 2018–2024 data are prepared but not yet integrated into the analysis.
+* Equation (8) of the thesis differs from the code of script 32.
+* Three lists of control variables coexist in `00_analysis_setup.do` (`CONTROLS_MAIN`, `CONTROLS_DID`, `CONTROLS_FE`) and should be harmonised.
+* In `08_build_variables.do`, properties with three rooms are recoded into the "four rooms or more" group; `south` is defined as a prefecture code above 23.
+* The two JMA scripts expect different variables.
+
+------------------------------------------------------------------------
+
+[Back to Home](index.html)
